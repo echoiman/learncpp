@@ -22,6 +22,11 @@
     category: 'Все'
   };
 
+  const noteFilterState = {
+    search: '',
+    topic: 'Все'
+  };
+
   const appEl = document.getElementById('app');
   const mainNav = document.getElementById('mainNav');
   const burgerBtn = document.getElementById('burgerBtn');
@@ -716,36 +721,115 @@
     document.title = 'Конспекты и записи — CP//TERMINAL';
     setActiveNav('notes');
 
+    const topics = ['Все', ...DATA.topics];
+
     appEl.innerHTML = `
       <div class="section-head">
         <div>
           <span class="section-kicker">THEORY // КОНСПЕКТЫ И ЗАПИСИ</span>
-          <h1>Теория алгоритмов</h1>
+          <h1>Теория алгоритмов (${DATA.notes.length})</h1>
         </div>
       </div>
 
-      <div class="notes-grid">
-        ${DATA.notes.map((note) => `
-          <article class="note-card card-interactive">
-            <div>
-              <div class="note-card-meta">
-                <span class="meta-pill">${escapeHtml(note.topic)}</span>
-                <span class="tag">${escapeHtml(note.readTime)}</span>
-              </div>
-              <h3>${escapeHtml(note.title)}</h3>
-              <p>${escapeHtml(note.summary)}</p>
-            </div>
-            <div>
-              <div class="problem-row-tags" style="margin-bottom: 0.9rem;">
-                <span class="tag">${escapeHtml(note.level)}</span>
-                <span class="tag">Задач: ${note.related.length}</span>
-              </div>
-              <a href="#/note/${encodeURIComponent(note.id)}" class="btn">Читать конспект →</a>
-            </div>
-          </article>
-        `).join('')}
-      </div>
+      <section class="filters-panel" aria-label="Фильтры конспектов">
+        <div class="search-row">
+          <label class="search-input-wrap" aria-label="Поиск конспекта">
+            <span class="search-prefix">grep&gt;</span>
+            <input
+              type="search"
+              id="noteSearchInput"
+              class="search-input"
+              placeholder="Поиск по названию, теме или алгоритму..."
+              value="${escapeHtml(noteFilterState.search)}"
+              autocomplete="off"
+            >
+          </label>
+          <button type="button" id="resetNotesBtn" class="btn">Сбросить</button>
+        </div>
+
+        <div class="filter-group" id="noteTopicGroup">
+          <span class="filter-label">Тема:</span>
+          ${topics.map((t) => `
+            <button type="button" class="chip ${noteFilterState.topic === t ? 'active' : ''}" data-value="${escapeHtml(t)}">${escapeHtml(t)}</button>
+          `).join('')}
+        </div>
+
+        <div class="filters-footer">
+          <span class="mono" id="notesCount"></span>
+        </div>
+      </section>
+
+      <div id="notesGrid" class="notes-grid" aria-live="polite"></div>
     `;
+
+    const searchInput = document.getElementById('noteSearchInput');
+    const resetBtn = document.getElementById('resetNotesBtn');
+    const topicGroup = document.getElementById('noteTopicGroup');
+
+    function updateNotesList() {
+      const grid = document.getElementById('notesGrid');
+      const countEl = document.getElementById('notesCount');
+      if (!grid || !countEl) return;
+
+      const q = noteFilterState.search.trim().toLowerCase();
+      const filtered = DATA.notes.filter((n) => {
+        if (noteFilterState.topic !== 'Все' && n.topic !== noteFilterState.topic) return false;
+        if (q) {
+          const hay = `${n.title} ${n.topic} ${n.level} ${n.summary}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      countEl.textContent = `Показано: ${filtered.length} из ${DATA.notes.length}`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>Конспекты по запросу не найдены.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((note) => `
+        <article class="note-card card-interactive">
+          <div>
+            <div class="note-card-meta">
+              <span class="meta-pill">${escapeHtml(note.topic)}</span>
+              <span class="tag">${escapeHtml(note.readTime)}</span>
+            </div>
+            <h3>${escapeHtml(note.title)}</h3>
+            <p>${escapeHtml(note.summary)}</p>
+          </div>
+          <div>
+            <div class="problem-row-tags" style="margin-bottom: 0.9rem;">
+              <span class="tag">${escapeHtml(note.level)}</span>
+              <span class="tag">Задач: ${note.related.length}</span>
+            </div>
+            <a href="#/note/${encodeURIComponent(note.id)}" class="btn">Читать конспект →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      noteFilterState.search = e.target.value;
+      updateNotesList();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      noteFilterState.search = '';
+      noteFilterState.topic = 'Все';
+      renderNotes();
+    });
+
+    topicGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      noteFilterState.topic = btn.dataset.value;
+      topicGroup.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      updateNotesList();
+    });
+
+    updateNotesList();
   }
 
   function renderNoteDetail(id) {
