@@ -1195,6 +1195,100 @@ strong {
 }
 
 /* ==========================================================================
+   TERMS (GLOSSARY) & ARCHIVES VIEWS
+   ========================================================================== */
+.terms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.term-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.term-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.term-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.term-short {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--heading);
+  margin: 0;
+}
+
+.term-details {
+  font-size: 0.9rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.archives-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.archive-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.archive-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+}
+
+.archive-card h3 {
+  font-size: 1.02rem;
+  margin-bottom: 0.45rem;
+}
+
+.archive-card p {
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.archive-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+}
+
+.verified-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
    CODE BLOCKS & MONOCHROME SYNTAX HIGHLIGHTING (highlight.js)
    ========================================================================== */
 .code-wrapper {
@@ -1352,7 +1446,9 @@ strong {
 
   .nav-cards-grid,
   .notes-grid,
-  .manifesto-grid {
+  .manifesto-grid,
+  .terms-grid,
+  .archives-grid {
     grid-template-columns: 1fr;
   }
 

@@ -12,6 +12,16 @@
     hideSolved: false
   };
 
+  const termFilterState = {
+    search: '',
+    category: 'Все'
+  };
+
+  const archiveFilterState = {
+    search: '',
+    category: 'Все'
+  };
+
   const appEl = document.getElementById('app');
   const mainNav = document.getElementById('mainNav');
   const burgerBtn = document.getElementById('burgerBtn');
@@ -209,6 +219,8 @@
     const totalProblems = DATA.problems.length;
     const solvedCount = DATA.problems.filter((p) => isSolved(p.id)).length;
     const totalNotes = DATA.notes.length;
+    const totalTerms = DATA.terms.length;
+    const totalArchives = DATA.archives.length;
     const totalTemplates = DATA.templates.length;
 
     appEl.innerHTML = `
@@ -245,9 +257,11 @@
           </div>
 
           <div class="search-row">
-            <a href="#/problems" class="btn btn-primary">Открыть архив задач →</a>
-            <a href="#/notes" class="btn">Читать конспекты</a>
-            <a href="#/templates" class="btn">Взять шаблон C++</a>
+            <a href="#/problems" class="btn btn-primary">Открыть архив задач (${totalProblems}) →</a>
+            <a href="#/notes" class="btn">Конспекты (${totalNotes})</a>
+            <a href="#/terms" class="btn">Термины (${totalTerms})</a>
+            <a href="#/archives" class="btn">Архивы (${totalArchives})</a>
+            <a href="#/templates" class="btn">Шаблоны C++ (${totalTemplates})</a>
           </div>
         </div>
       </section>
@@ -255,19 +269,19 @@
       <section class="stats-strip" aria-label="Статистика платформы">
         <div class="stat-cell">
           <div class="stat-value">${totalProblems}</div>
-          <div class="stat-label">Задач в архиве</div>
+          <div class="stat-label">Задач с разборами</div>
         </div>
         <div class="stat-cell">
           <div class="stat-value">${solvedCount}/${totalProblems}</div>
           <div class="stat-label">Решено вами</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-value">${totalNotes}</div>
-          <div class="stat-label">Конспектов теории</div>
+          <div class="stat-value">${totalTerms}</div>
+          <div class="stat-label">Терминов в словаре</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-value">${totalTemplates}</div>
-          <div class="stat-label">Шаблонов C++20</div>
+          <div class="stat-value">${totalArchives}</div>
+          <div class="stat-label">Проверенных архивов</div>
         </div>
       </section>
 
@@ -275,24 +289,40 @@
         <a href="#/problems" class="nav-card">
           <div>
             <div class="nav-card-cmd">./problems --archive</div>
-            <h3>Архив задач</h3>
-            <p>Фильтры по олимпиадам, темам и сложности, живой поиск, спойлеры с подсказками и учёт прогресса.</p>
+            <h3>Архив задач (${totalProblems})</h3>
+            <p>Задачи IOI, ICPC, ВсОШ и Codeforces с фильтрами, подсказками, разборами, кодом C++20 и трекером прогресса.</p>
           </div>
           <span class="nav-card-cta">Перейти к задачам →</span>
         </a>
         <a href="#/notes" class="nav-card">
           <div>
             <div class="nav-card-cmd">./notes --theory</div>
-            <h3>Конспекты и записи</h3>
+            <h3>Конспекты и записи (${totalNotes})</h3>
             <p>Подробные разборы ключевых алгоритмов с инвариантами, оценками сложности и списком типичных ошибок.</p>
           </div>
           <span class="nav-card-cta">Открыть теорию →</span>
         </a>
+        <a href="#/terms" class="nav-card">
+          <div>
+            <div class="nav-card-cmd">./terms --glossary</div>
+            <h3>Глоссарий терминов (${totalTerms})</h3>
+            <p>Словарь олимпиадника: от вердиктов (AC, WA, TLE, ILE) до центроидов, LCA, СНМ и амортизированного анализа.</p>
+          </div>
+          <span class="nav-card-cta">Открыть словарь →</span>
+        </a>
+        <a href="#/archives" class="nav-card">
+          <div>
+            <div class="nav-card-cmd">./archives --verified</div>
+            <h3>Внешние архивы (${totalArchives})</h3>
+            <p>Проверенный каталог онлайн-судей, официальных архивов IOI/ICPC/ВсОШ и лучших бесплатных учебников.</p>
+          </div>
+          <span class="nav-card-cta">Смотреть источники →</span>
+        </a>
         <a href="#/templates" class="nav-card">
           <div>
             <div class="nav-card-cmd">./templates --cpp20</div>
-            <h3>Шпаргалки и шаблоны</h3>
-            <p>Готовый стартовый код для контестов, отладочный макрос, модульная арифметика и СНМ в один клик.</p>
+            <h3>Шпаргалки и шаблоны (${totalTemplates})</h3>
+            <p>Стартовый код, дебаг-макрос, Mint, DSU, Фенвик, Sparse Table и скрипт стресс-тестирования в один клик.</p>
           </div>
           <span class="nav-card-cta">Скопировать код →</span>
         </a>
@@ -831,6 +861,227 @@
     });
   }
 
+  function renderTerms() {
+    document.title = 'Глоссарий терминов — CP//TERMINAL';
+    setActiveNav('terms');
+
+    const categories = ['Все', ...DATA.termCategories];
+
+    appEl.innerHTML = `
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">GLOSSARY // СЛОВАРЬ ОЛИМПИАДНИКА</span>
+          <h1>Термины и понятия (${DATA.terms.length})</h1>
+        </div>
+      </div>
+
+      <section class="filters-panel" aria-label="Фильтры терминов">
+        <div class="search-row">
+          <label class="search-input-wrap" aria-label="Поиск термина">
+            <span class="search-prefix">grep&gt;</span>
+            <input
+              type="search"
+              id="termSearchInput"
+              class="search-input"
+              placeholder="Поиск по термину, аббревиатуре или определению..."
+              value="${escapeHtml(termFilterState.search)}"
+              autocomplete="off"
+            >
+          </label>
+          <button type="button" id="resetTermsBtn" class="btn">Сбросить</button>
+        </div>
+
+        <div class="filter-group" id="termCategoryGroup">
+          <span class="filter-label">Категория:</span>
+          ${categories.map((cat) => `
+            <button type="button" class="chip ${termFilterState.category === cat ? 'active' : ''}" data-value="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+          `).join('')}
+        </div>
+
+        <div class="filters-footer">
+          <span class="mono" id="termsCount"></span>
+        </div>
+      </section>
+
+      <section id="termsGrid" class="terms-grid" aria-live="polite"></section>
+    `;
+
+    const searchInput = document.getElementById('termSearchInput');
+    const resetBtn = document.getElementById('resetTermsBtn');
+    const catGroup = document.getElementById('termCategoryGroup');
+
+    function updateTermsList() {
+      const grid = document.getElementById('termsGrid');
+      const countEl = document.getElementById('termsCount');
+      if (!grid || !countEl) return;
+
+      const q = termFilterState.search.trim().toLowerCase();
+      const filtered = DATA.terms.filter((t) => {
+        if (termFilterState.category !== 'Все' && t.category !== termFilterState.category) return false;
+        if (q) {
+          const hay = `${t.term} ${t.category} ${t.short} ${t.details}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      countEl.textContent = `Показано: ${filtered.length} из ${DATA.terms.length}`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>Термины по запросу не найдены.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((t) => `
+        <article class="term-card">
+          <div class="term-card-head">
+            <h3>${escapeHtml(t.term)}</h3>
+            <span class="tag">${escapeHtml(t.category)}</span>
+          </div>
+          <p class="term-short">${escapeHtml(t.short)}</p>
+          <p class="term-details">${t.details}</p>
+        </article>
+      `).join('');
+
+      delete grid.dataset.katexDone;
+      enhance(grid);
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      termFilterState.search = e.target.value;
+      updateTermsList();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      termFilterState.search = '';
+      termFilterState.category = 'Все';
+      renderTerms();
+    });
+
+    catGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      termFilterState.category = btn.dataset.value;
+      catGroup.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      updateTermsList();
+    });
+
+    updateTermsList();
+  }
+
+  function renderArchives() {
+    document.title = 'Проверенные архивы и источники — CP//TERMINAL';
+    setActiveNav('archives');
+
+    const categories = ['Все', ...DATA.archiveCategories];
+
+    appEl.innerHTML = `
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">SOURCES // ПРОВЕРЕННЫЕ АРХИВЫ И ПЛАТФОРМЫ</span>
+          <h1>Внешние архивы, судьи и учебники (${DATA.archives.length})</h1>
+        </div>
+      </div>
+
+      <section class="filters-panel" aria-label="Фильтры архивов">
+        <div class="search-row">
+          <label class="search-input-wrap" aria-label="Поиск архива">
+            <span class="search-prefix">grep&gt;</span>
+            <input
+              type="search"
+              id="archiveSearchInput"
+              class="search-input"
+              placeholder="Поиск по названию, олимпиаде или описанию..."
+              value="${escapeHtml(archiveFilterState.search)}"
+              autocomplete="off"
+            >
+          </label>
+          <button type="button" id="resetArchivesBtn" class="btn">Сбросить</button>
+        </div>
+
+        <div class="filter-group" id="archiveCategoryGroup">
+          <span class="filter-label">Тип:</span>
+          ${categories.map((cat) => `
+            <button type="button" class="chip ${archiveFilterState.category === cat ? 'active' : ''}" data-value="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+          `).join('')}
+        </div>
+
+        <div class="filters-footer">
+          <span class="mono" id="archivesCount"></span>
+        </div>
+      </section>
+
+      <section id="archivesGrid" class="archives-grid" aria-live="polite"></section>
+    `;
+
+    const searchInput = document.getElementById('archiveSearchInput');
+    const resetBtn = document.getElementById('resetArchivesBtn');
+    const catGroup = document.getElementById('archiveCategoryGroup');
+
+    function updateArchivesList() {
+      const grid = document.getElementById('archivesGrid');
+      const countEl = document.getElementById('archivesCount');
+      if (!grid || !countEl) return;
+
+      const q = archiveFilterState.search.trim().toLowerCase();
+      const filtered = DATA.archives.filter((a) => {
+        if (archiveFilterState.category !== 'Все' && a.category !== archiveFilterState.category) return false;
+        if (q) {
+          const hay = `${a.name} ${a.category} ${a.lang} ${a.description}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      countEl.textContent = `Показано: ${filtered.length} из ${DATA.archives.length}`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><p>Источники по запросу не найдены.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((a) => `
+        <article class="archive-card card-interactive">
+          <div>
+            <div class="archive-card-meta">
+              <span class="meta-pill">${escapeHtml(a.category)}</span>
+              <span class="tag">${escapeHtml(a.lang)}</span>
+            </div>
+            <h3>${escapeHtml(a.name)}</h3>
+            <p>${escapeHtml(a.description)}</p>
+          </div>
+          <div class="archive-card-foot">
+            <span class="verified-badge">[ VERIFIED ]</span>
+            <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Открыть ↗</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      archiveFilterState.search = e.target.value;
+      updateArchivesList();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      archiveFilterState.search = '';
+      archiveFilterState.category = 'Все';
+      renderArchives();
+    });
+
+    catGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      archiveFilterState.category = btn.dataset.value;
+      catGroup.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      updateArchivesList();
+    });
+
+    updateArchivesList();
+  }
+
   function renderTemplates() {
     document.title = 'Шпаргалки и шаблоны C++ — CP//TERMINAL';
     setActiveNav('templates');
@@ -901,6 +1152,10 @@
       renderNotes();
     } else if (parts[0] === 'note' && parts[1]) {
       renderNoteDetail(decodeURIComponent(parts[1]));
+    } else if (parts[0] === 'terms' && parts.length === 1) {
+      renderTerms();
+    } else if (parts[0] === 'archives' && parts.length === 1) {
+      renderArchives();
     } else if (parts[0] === 'templates' && parts.length === 1) {
       renderTemplates();
     } else {
